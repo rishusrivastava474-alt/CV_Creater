@@ -70,6 +70,7 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState({ type: '', text: '' });
+  const [optionalDetailsOpen, setOptionalDetailsOpen] = useState(false);
 
   const notify = (type, text) => {
     setNotice({ type, text });
@@ -364,8 +365,19 @@ export default function App() {
                 </div>)}
                 <button type="button" className="btn-light" onClick={addExperience}>+ Add another experience</button>
 
-                <div className="form-section-title">CV profile & additional details <small>All fields below are optional</small></div>
-                <div className="field-grid">
+                <div className="optional-details-panel">
+                  <button
+                    type="button"
+                    className="form-section-title optional-details-toggle"
+                    onClick={() => setOptionalDetailsOpen(open => !open)}
+                    aria-expanded={optionalDetailsOpen}
+                    aria-controls="optional-details-content"
+                  >
+                    <span>Optional Details</span>
+                    <small>{optionalDetailsOpen ? 'Hide optional fields' : 'Click to add more information'}</small>
+                    <span className="optional-details-chevron" aria-hidden="true">{optionalDetailsOpen ? '−' : '+'}</span>
+                  </button>
+                  {optionalDetailsOpen && <div className="field-grid" id="optional-details-content">
                   <label className="field"><span>Doctor photo</span><input type="file" accept="image/*" onChange={e => handlePhotoUpload(e.target.files?.[0])} /></label>
                   {form.photo && <div className="photo-upload-preview"><img src={form.photo} alt="Doctor portrait preview" /><button type="button" className="btn-light" onClick={() => setForm({ ...form, photo: '' })}>Remove photo</button></div>}
                   <label className="field full"><span>Address</span><textarea rows="2" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="City, State, Country" /></label>
@@ -391,6 +403,7 @@ export default function App() {
                   <label className="field full"><span>Outreach & social activities <small>(Optional)</small></span><textarea rows="2" value={form.outreach} onChange={e => setForm({ ...form, outreach: e.target.value })} placeholder="Add activities, one per line..." /></label>
                   <label className="field full"><span>Personal details <small>(Optional)</small></span><textarea rows="2" value={form.personal_details} onChange={e => setForm({ ...form, personal_details: e.target.value })} placeholder="Date of birth, nationality, languages..." /></label>
                   <label className="field full"><span>References <small>(Optional)</small></span><textarea rows="2" value={form.references} onChange={e => setForm({ ...form, references: e.target.value })} placeholder="Name | Designation | Institution | Contact..." /></label>
+                  </div>}
                 </div>
 
                 <div className="form-actions">
