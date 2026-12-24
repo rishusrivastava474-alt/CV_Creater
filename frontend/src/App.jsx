@@ -9,7 +9,7 @@ const emptyForm = {
   name: '', address: '', contact_number: '', email_id: '',
   qualification: [], qualification_details: {},
   specialization: '', degree: '', photo: '', skills: [],
-  professional_summary: '', core_competencies: ''
+  professional_summary: '', core_competencies: '',
   experience: '', research_publications: '', presentations: '', workshops: '',
   outreach: '', personal_details: '', references: '',
   languages_known: '', registration_number: ''
