@@ -326,13 +326,8 @@ export default function App() {
                 <div className="form-section-title">Personal information</div>
                 <div className="field-grid">
                   <label className="field full"><span>Full name <b>*</b></span><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Dr. Full Name" /></label>
-                  <label className="field"><span>Doctor photo</span><input type="file" accept="image/*" onChange={e => handlePhotoUpload(e.target.files?.[0])} /></label>
-                  {form.photo && <div className="photo-upload-preview"><img src={form.photo} alt="Doctor portrait preview" /><button type="button" className="btn-light" onClick={() => setForm({ ...form, photo: '' })}>Remove photo</button></div>}
-                  <label className="field full"><span>Address</span><textarea rows="2" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="City, State, Country" /></label>
                   <label className="field"><span>Contact number <b>*</b></span><input value={form.contact_number} onChange={e => setForm({ ...form, contact_number: e.target.value })} placeholder="10-digit mobile number" /></label>
                   <label className="field"><span>Email ID <b>*</b></span><input type="email" value={form.email_id} onChange={e => setForm({ ...form, email_id: e.target.value })} placeholder="doctor@example.com" /></label>
-                  <label className="field"><span>Languages known</span><input value={form.languages_known} onChange={e => setForm({ ...form, languages_known: e.target.value })} placeholder="Hindi, English..." /></label>
-                  <label className="field"><span>Registration number</span><input value={form.registration_number} onChange={e => setForm({ ...form, registration_number: e.target.value })} placeholder="Medical council registration no." /></label>
                 </div>
 
                 <div className="form-section-title qualification-title">Education & qualifications <small>Select all that apply</small></div>
@@ -371,6 +366,11 @@ export default function App() {
 
                 <div className="form-section-title">CV profile & additional details <small>All fields below are optional</small></div>
                 <div className="field-grid">
+                  <label className="field"><span>Doctor photo</span><input type="file" accept="image/*" onChange={e => handlePhotoUpload(e.target.files?.[0])} /></label>
+                  {form.photo && <div className="photo-upload-preview"><img src={form.photo} alt="Doctor portrait preview" /><button type="button" className="btn-light" onClick={() => setForm({ ...form, photo: '' })}>Remove photo</button></div>}
+                  <label className="field full"><span>Address</span><textarea rows="2" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="City, State, Country" /></label>
+                  <label className="field"><span>Languages known</span><input value={form.languages_known} onChange={e => setForm({ ...form, languages_known: e.target.value })} placeholder="Hindi, English..." /></label>
+                  <label className="field"><span>Registration number</span><input value={form.registration_number} onChange={e => setForm({ ...form, registration_number: e.target.value })} placeholder="Medical council registration no." /></label>
                   <label className="field full"><span>Specialization / Department</span><input value={form.specialization} onChange={e => setForm({ ...form, specialization: e.target.value })} placeholder="e.g. ENT & Head-Neck Surgery" /></label>
                   <label className="field"><span>Additional Degree(s) <small>(Optional)</small></span><input value={form.degree} onChange={e => setForm({ ...form, degree: e.target.value })} placeholder="e.g. MD, MS, DNB, DM, MCh" /></label>
                   <label className="field full"><span>Professional summary <small>(Optional)</small></span><textarea rows="4" value={form.professional_summary} onChange={e => setForm({ ...form, professional_summary: e.target.value })} placeholder="Clinical experience, current role, key strengths..." /></label>
