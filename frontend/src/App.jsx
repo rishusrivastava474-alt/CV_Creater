@@ -10,7 +10,7 @@ const emptyForm = {
   qualification: [], qualification_details: {},
   specialization: '', degree: '', photo: '', skills: [],
   professional_summary: '', core_competencies: '',
-  experience: '', research_publications: '', presentations: '', workshops: '',
+  experience: '', experience_entries: [{ hospital: '', role: '', specialization: '', from: '', to: '', responsibilities: '' }], research_publications: '', presentations: '', workshops: '',
   outreach: '', personal_details: '', references: '',
   languages_known: '', registration_number: ''
 };
@@ -100,6 +100,16 @@ export default function App() {
     setForm(f => ({ ...f, qualification_details: next }));
   }
 
+  function updateExperience(index, field, value) {
+    setForm(current => ({ ...current, experience_entries: (current.experience_entries || []).map((entry, i) => i === index ? { ...entry, [field]: value } : entry) }));
+  }
+  function addExperience() {
+    setForm(current => ({ ...current, experience_entries: [...(current.experience_entries || []), { hospital: '', role: '', specialization: '', from: '', to: '', responsibilities: '' }] }));
+  }
+  function removeExperience(index) {
+    setForm(current => ({ ...current, experience_entries: (current.experience_entries || []).filter((_, i) => i !== index) }));
+  }
+
   function updateSkill(index, field, value) {
     setForm(current => ({ ...current, skills: (current.skills || []).map((skill, i) => i === index ? { ...skill, [field]: value } : skill) }));
   }
@@ -156,6 +166,7 @@ export default function App() {
       professional_summary: parsed._cv?.professional_summary || '',
       core_competencies: parsed._cv?.core_competencies || '',
       experience: parsed._cv?.experience || '',
+      experience_entries: Array.isArray(parsed._cv?.experience_entries) && parsed._cv.experience_entries.length ? parsed._cv.experience_entries : [{ hospital: '', role: '', specialization: '', from: '', to: '', responsibilities: '' }],
       research_publications: parsed._cv?.research_publications || '',
       presentations: parsed._cv?.presentations || '',
       workshops: parsed._cv?.workshops || '',
@@ -180,6 +191,11 @@ export default function App() {
       notify('error', 'Kam se kam ek qualification select karein.');
       return;
     }
+    const validExperiences = (form.experience_entries || []).filter(x => x.hospital.trim() || x.role.trim() || x.specialization.trim() || x.from.trim() || x.to.trim() || x.responsibilities.trim());
+    if (!validExperiences.length || validExperiences.some(x => !x.hospital.trim() || !x.specialization.trim() || !x.from.trim() || !x.to.trim() || !x.responsibilities.trim())) {
+      notify('error', 'Professional Experience required hai. Hospital, Specialization, From, To aur Responsibilities fill karein.');
+      return;
+    }
     setBusy(true);
     const payload = {
       ...form,
@@ -193,7 +209,8 @@ export default function App() {
           skills: form.skills,
           professional_summary: form.professional_summary,
           core_competencies: form.core_competencies,
-          experience: form.experience,
+          experience: validExperiences.map(x => [x.role, x.hospital, x.specialization, `${x.from} – ${x.to}`, x.responsibilities].filter(Boolean).join(' | ')).join('\n\n'),
+          experience_entries: validExperiences,
           research_publications: form.research_publications,
           presentations: form.presentations,
           workshops: form.workshops,
@@ -338,10 +355,19 @@ export default function App() {
                   </div>
                 ))}
 
-                <div className="form-section-title">Experience</div>
-                <div className="field-grid">
-                  <label className="field full"><span>Professional experience <small>(Optional)</small></span><textarea rows="5" value={form.experience} onChange={e => setForm({ ...form, experience: e.target.value })} placeholder="Role | Hospital | Dates — responsibilities..." /></label>
-                </div>
+                <div className="form-section-title">Professional Experience <small>Required</small></div>
+                {(form.experience_entries || []).map((entry, index) => <div className="education-card experience-card" key={index}>
+                  <div className="education-heading"><span>Experience {index + 1}</span>{(form.experience_entries || []).length > 1 && <button type="button" className="btn-light" onClick={() => removeExperience(index)}>Remove</button>}</div>
+                  <div className="field-grid">
+                    <label className="field"><span>Hospital / Organization <b>*</b></span><input value={entry.hospital} onChange={e => updateExperience(index, 'hospital', e.target.value)} placeholder="Hospital name" /></label>
+                    <label className="field"><span>Designation / Role</span><input value={entry.role} onChange={e => updateExperience(index, 'role', e.target.value)} placeholder="e.g. Senior Resident" /></label>
+                    <label className="field"><span>Specialization <b>*</b></span><input value={entry.specialization} onChange={e => updateExperience(index, 'specialization', e.target.value)} placeholder="e.g. General Medicine" /></label>
+                    <label className="field"><span>From <b>*</b></span><input value={entry.from} onChange={e => updateExperience(index, 'from', e.target.value)} placeholder="e.g. Jan 2022" /></label>
+                    <label className="field"><span>To <b>*</b></span><input value={entry.to} onChange={e => updateExperience(index, 'to', e.target.value)} placeholder="e.g. Present / Dec 2024" /></label>
+                    <label className="field full"><span>Responsibilities / Clinical work <b>*</b></span><textarea rows="3" value={entry.responsibilities} onChange={e => updateExperience(index, 'responsibilities', e.target.value)} placeholder="Describe duties, procedures handled, patient care and achievements..." /></label>
+                  </div>
+                </div>)}
+                <button type="button" className="btn-light" onClick={addExperience}>+ Add another experience</button>
 
                 <div className="form-section-title">CV profile & additional details <small>All fields below are optional</small></div>
                 <div className="field-grid">
@@ -350,7 +376,7 @@ export default function App() {
                   <label className="field full"><span>Professional summary <small>(Optional)</small></span><textarea rows="4" value={form.professional_summary} onChange={e => setForm({ ...form, professional_summary: e.target.value })} placeholder="Clinical experience, current role, key strengths..." /></label>
                   <label className="field full"><span>Core competencies / Surgical skills <small>(Optional)</small></span><textarea rows="4" value={form.core_competencies} onChange={e => setForm({ ...form, core_competencies: e.target.value })} placeholder="Add one skill or competency per line..." /></label>
                   <div className="field full skill-editor">
-                    <div className="skill-editor-heading"><strong>Clinical / Procedural Skills <small>(Optional)</small></strong><button type="button" className="btn-light" onClick={addSkill}>+ Add skill</button></div>
+                    <div className="skill-editor-heading"><strong>Clinical / Procedural Skills</strong><button type="button" className="btn-light" onClick={addSkill}>+ Add skill</button></div>
                     <p className="field-hint">Record the doctor's handling level for each procedure or skill.</p>
                     {(form.skills || []).map((skill, index) => <div className="skill-edit-row" key={index}>
                       <input aria-label="Skill name" value={skill.name || ''} onChange={e => updateSkill(index, 'name', e.target.value)} placeholder="e.g. Phaco" />
