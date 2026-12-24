@@ -197,6 +197,22 @@ export default function App() {
       notify('error', 'Professional Experience required hai. Hospital, Specialization, From, To aur Responsibilities fill karein.');
       return;
     }
+    const validSkills = (form.skills || []).filter(skill => String(skill.name || '').trim());
+    if (!form.photo) {
+      setOptionalDetailsOpen(true);
+      notify('error', 'Doctor photo upload karna required hai.');
+      return;
+    }
+    if (!form.address.trim() || !form.languages_known.trim() || !form.registration_number.trim()) {
+      setOptionalDetailsOpen(true);
+      notify('error', 'Address, Languages Known aur Registration Number required hain.');
+      return;
+    }
+    if (!validSkills.length) {
+      setOptionalDetailsOpen(true);
+      notify('error', 'Kam se kam ek Clinical / Procedural Skill add karein.');
+      return;
+    }
     setBusy(true);
     const payload = {
       ...form,
@@ -365,6 +381,28 @@ export default function App() {
                 </div>)}
                 <button type="button" className="btn-light" onClick={addExperience}>+ Add another experience</button>
 
+                <div className="form-section-title">Required Profile Details <small>All fields required</small></div>
+                <div className="field-grid required-profile-fields">
+                  <label className="field"><span>Doctor photo <b>*</b></span><input type="file" accept="image/*" onChange={e => handlePhotoUpload(e.target.files?.[0])} /></label>
+                  {form.photo && <div className="photo-upload-preview"><img src={form.photo} alt="Doctor portrait preview" /><button type="button" className="btn-light" onClick={() => setForm({ ...form, photo: '' })}>Remove photo</button></div>}
+                  <label className="field full"><span>Address <b>*</b></span><textarea rows="2" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="City, State, Country" /></label>
+                  <label className="field"><span>Languages known <b>*</b></span><input value={form.languages_known} onChange={e => setForm({ ...form, languages_known: e.target.value })} placeholder="Hindi, English..." /></label>
+                  <label className="field"><span>Registration number <b>*</b></span><input value={form.registration_number} onChange={e => setForm({ ...form, registration_number: e.target.value })} placeholder="Medical council registration no." /></label>
+                </div>
+                <div className="form-section-title">Clinical / Procedural Skills <small>Required — add at least one skill</small></div>
+                <div className="field-grid">
+                  <div className="field full skill-editor">
+                    <div className="skill-editor-heading"><strong>Clinical / Procedural Skills <b>*</b></strong><button type="button" className="btn-light" onClick={addSkill}>+ Add skill</button></div>
+                    <p className="field-hint">Record the doctor's handling level for each procedure or skill.</p>
+                    {(form.skills || []).map((skill, index) => <div className="skill-edit-row" key={index}>
+                      <input aria-label="Skill name" value={skill.name || ''} onChange={e => updateSkill(index, 'name', e.target.value)} placeholder="e.g. Phaco" />
+                      <select aria-label="Proficiency level" value={skill.proficiency || 'Not handled'} onChange={e => updateSkill(index, 'proficiency', e.target.value)}><option>Independently handled</option><option>Assisted</option><option>Not handled</option></select>
+                      <button type="button" className="remove-skill" onClick={() => removeSkill(index)} aria-label="Remove skill">×</button>
+                    </div>)}
+                    {!(form.skills || []).length && <p className="field-hint">Example: Phaco — Independently handled / Assisted / Not handled.</p>}
+                  </div>
+                </div>
+
                 <div className="optional-details-panel">
                   <button
                     type="button"
@@ -378,25 +416,10 @@ export default function App() {
                     <span className="optional-details-chevron" aria-hidden="true">{optionalDetailsOpen ? '−' : '+'}</span>
                   </button>
                   {optionalDetailsOpen && <div className="field-grid" id="optional-details-content">
-                  <label className="field"><span>Doctor photo</span><input type="file" accept="image/*" onChange={e => handlePhotoUpload(e.target.files?.[0])} /></label>
-                  {form.photo && <div className="photo-upload-preview"><img src={form.photo} alt="Doctor portrait preview" /><button type="button" className="btn-light" onClick={() => setForm({ ...form, photo: '' })}>Remove photo</button></div>}
-                  <label className="field full"><span>Address</span><textarea rows="2" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="City, State, Country" /></label>
-                  <label className="field"><span>Languages known</span><input value={form.languages_known} onChange={e => setForm({ ...form, languages_known: e.target.value })} placeholder="Hindi, English..." /></label>
-                  <label className="field"><span>Registration number</span><input value={form.registration_number} onChange={e => setForm({ ...form, registration_number: e.target.value })} placeholder="Medical council registration no." /></label>
                   <label className="field full"><span>Specialization / Department</span><input value={form.specialization} onChange={e => setForm({ ...form, specialization: e.target.value })} placeholder="e.g. ENT & Head-Neck Surgery" /></label>
                   <label className="field"><span>Additional Degree(s) <small>(Optional)</small></span><input value={form.degree} onChange={e => setForm({ ...form, degree: e.target.value })} placeholder="e.g. MD, MS, DNB, DM, MCh" /></label>
                   <label className="field full"><span>Professional summary <small>(Optional)</small></span><textarea rows="4" value={form.professional_summary} onChange={e => setForm({ ...form, professional_summary: e.target.value })} placeholder="Clinical experience, current role, key strengths..." /></label>
                   <label className="field full"><span>Core competencies / Surgical skills <small>(Optional)</small></span><textarea rows="4" value={form.core_competencies} onChange={e => setForm({ ...form, core_competencies: e.target.value })} placeholder="Add one skill or competency per line..." /></label>
-                  <div className="field full skill-editor">
-                    <div className="skill-editor-heading"><strong>Clinical / Procedural Skills</strong><button type="button" className="btn-light" onClick={addSkill}>+ Add skill</button></div>
-                    <p className="field-hint">Record the doctor's handling level for each procedure or skill.</p>
-                    {(form.skills || []).map((skill, index) => <div className="skill-edit-row" key={index}>
-                      <input aria-label="Skill name" value={skill.name || ''} onChange={e => updateSkill(index, 'name', e.target.value)} placeholder="e.g. Phaco" />
-                      <select aria-label="Proficiency level" value={skill.proficiency || 'Not handled'} onChange={e => updateSkill(index, 'proficiency', e.target.value)}><option>Independently handled</option><option>Assisted</option><option>Not handled</option></select>
-                      <button type="button" className="remove-skill" onClick={() => removeSkill(index)} aria-label="Remove skill">×</button>
-                    </div>)}
-                    {!(form.skills || []).length && <p className="field-hint">Example: Phaco — Independently handled / Assisted / Not handled.</p>}
-                  </div>
                   <label className="field full"><span>Research & publications <small>(Optional)</small></span><textarea rows="3" value={form.research_publications} onChange={e => setForm({ ...form, research_publications: e.target.value })} placeholder="Add publications, one per line..." /></label>
                   <label className="field full"><span>Paper & poster presentations <small>(Optional)</small></span><textarea rows="3" value={form.presentations} onChange={e => setForm({ ...form, presentations: e.target.value })} placeholder="Add presentations, one per line..." /></label>
                   <label className="field full"><span>Workshops, fellowships & CME <small>(Optional)</small></span><textarea rows="3" value={form.workshops} onChange={e => setForm({ ...form, workshops: e.target.value })} placeholder="Add workshops, fellowships or CME, one per line..." /></label>
